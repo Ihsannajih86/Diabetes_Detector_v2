@@ -200,24 +200,40 @@ def predict_single(payload: dict):
                 else:
                     payload_normalized[feat] = np.nan
     X = pd.DataFrame([payload_normalized], columns=ALL_FEATURES)
+    # Handle missing preprocessor in loaded bundle gracefully
+    if pre is None:
+        try:
+            pre_local = Preprocessor()
+            try:
+                X_proc = pre_local.fit_transform(X)
+            except Exception:
+                # fallback to raw values if transform fails
+                X_proc = X.values
+        except Exception:
+            X_proc = X.values
+    else:
+        try:
+            X_proc = pre.transform(X)
+        except Exception:
+            if hasattr(pre, "fit_transform"):
+                X_proc = pre.fit_transform(X)
+            else:
+                X_proc = X.values
     try:
-        X_proc = pre.transform(X)
-    except Exception:
-        if hasattr(pre, "fit_transform"):
-            X_proc = pre.fit_transform(X)
-        else:
-            raise
-    pred = int(model.predict(X_proc)[0])
-    proba = float(model.predict_proba(X_proc)[0][1]) if hasattr(model, "predict_proba") else (1.0 if pred == 1 else 0.0)
-    fi = getattr(model, "feature_importances_", None)
-    fi_map = {feat: float(round(v, 6)) for feat, v in zip(ALL_FEATURES, fi)} if fi is not None else {}
-    return {
-        "prediction": pred,
-        "label": "Diabetes Mellitus" if pred == 1 else "Non-Diabetes Mellitus",
-        "probability": proba,
-        "probability_pct": round(proba * 100, 2),
-        "feature_importances": fi_map
-    }
+        pred = int(model.predict(X_proc)[0])
+        proba = float(model.predict_proba(X_proc)[0][1]) if hasattr(model, "predict_proba") else (1.0 if pred == 1 else 0.0)
+        fi = getattr(model, "feature_importances_", None)
+        fi_map = {feat: float(round(v, 6)) for feat, v in zip(ALL_FEATURES, fi)} if fi is not None else {}
+        return {
+            "prediction": pred,
+            "label": "Diabetes Mellitus" if pred == 1 else "Non-Diabetes Mellitus",
+            "probability": proba,
+            "probability_pct": round(proba * 100, 2),
+            "feature_importances": fi_map
+        }
+    except Exception as e:
+        # Return structured error instead of raising to avoid crashing callers
+        return {"error": f"prediction failed: {str(e)}"}
 
 def get_feature_names():
     return list(ALL_FEATURES)

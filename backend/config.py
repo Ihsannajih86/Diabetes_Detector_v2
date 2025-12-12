@@ -2,8 +2,14 @@
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-MODELS_DIR = os.path.join(BASE_DIR, "models")
+# Prefer backend/data and backend/models if they exist; fall back to project-root/data and project-root/models
+ROOT_DATA = os.path.join(BASE_DIR, "data")
+BACKEND_DATA = os.path.join(BASE_DIR, "backend", "data")
+DATA_DIR = BACKEND_DATA if os.path.isdir(BACKEND_DATA) else ROOT_DATA
+
+ROOT_MODELS = os.path.join(BASE_DIR, "models")
+BACKEND_MODELS = os.path.join(BASE_DIR, "backend", "models")
+MODELS_DIR = BACKEND_MODELS if os.path.isdir(BACKEND_MODELS) else ROOT_MODELS
 
 DIABETES_CSV = os.path.join(DATA_DIR, "diabetes.csv")
 MODEL_BUNDLE_PATH = os.path.join(MODELS_DIR, "decision_tree_bundle.pkl")

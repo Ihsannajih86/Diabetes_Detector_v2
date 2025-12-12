@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="HealthCare — Sistem prediksi dini risiko Diabetes Mellitus menggunakan model Decision Tree berbasis input numerik."/>
+  <title>HealthCare — Prediksi Dini Diabetes Mellitus</title>
+
+  <!-- favicon & font -->
+  <link rel="icon" href="assets/leaf.svg" type="image/svg+xml"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- external stylesheet (ke folder css/styles.css sesuai struktur) -->
+  <link rel="stylesheet" href="css/styles.css"/>
+
+  <!-- frontend config: default backend base (port 8000) -->
+  <script>
+    window.APP_CONFIG = window.APP_CONFIG || {};
+    window.APP_CONFIG.API_BASE = window.APP_CONFIG.API_BASE || "http://127.0.0.1:8000";
+  </script>
+
+  <style>
+    /* inline styles kept to ensure template renders even without external css.
+       Visuals intentionally match the "versi lama" layout. */
+    :root{
+      --bg1:#0f172a; --bg2:#020617;
+      --text:#f1f5f9; --muted:#cbd5e1; --brand:#7dd3fc;
+      --glass1:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.03);
+      --stroke:rgba(255,255,255,.08);
+      --btn1:#06b6d4; --btn2:#6366f1; --btn1h:#0ea5e9; --btn2h:#7c3aed;
+      --green1:rgba(34,197,94,.20); --greenBg1:rgba(34,197,94,.08); --greenBg2:rgba(34,197,94,.03);
+      --blue1:rgba(14,165,233,.20); --blueBg1:rgba(14,165,233,.08); --blueBg2:rgba(14,165,233,.03);
+      --purple1:rgba(168,85,247,.20); --purpleBg1:rgba(168,85,247,.08); --purpleBg2:rgba(168,85,247,.03);
+    }
+
+    html,body{height:100%;margin:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 20% -20%,var(--bg1),var(--bg2) 60%)}
+    a{color:var(--brand);text-decoration:none}
+    .container{width:min(1200px,90%);margin:0 auto}
+    header.hero{padding:60px 0}
+    .hero-wrap{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center}
+    .hero-card{background:linear-gradient(180deg,var(--glass1),var(--glass2));border:1px solid var(--stroke);border-radius:24px;padding:32px;backdrop-filter:blur(8px);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+    .badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--brand);font-weight:700}
+    h1{font-size:clamp(28px,4.8vw,54px);line-height:1.15;margin:0 0 12px;color:#f8fafc}
+    .lead{color:var(--muted);margin-bottom:20px;font-size:16px}
+    .btn-primary{display:inline-block;background:linear-gradient(90deg,var(--btn1),var(--btn2));color:#fff;padding:14px 28px;border-radius:12px;font-weight:700;transition:all 0.3s ease}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(6,182,212,0.3)}
+    .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+    .feature{background:linear-gradient(180deg,var(--glass1),var(--glass2));border:1px solid var(--stroke);padding:18px;border-radius:16px;transition:all 0.3s ease}
+    .feature:hover{transform:translateY(-4px);border-color:var(--brand)}
+    main h2{text-align:center;margin:0 0 16px;font-size:22px}
+    .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .tip{background:linear-gradient(180deg,var(--greenBg1),var(--greenBg2));border:1px solid var(--green1);padding:16px;border-radius:16px;transition:all 0.3s ease}
+    .tip:hover{transform:translateY(-4px)}
+    footer.footer{text-align:center;margin-top:60px;padding:20px 0;color:#94a3b8;font-size:14px;border-top:1px solid rgba(255,255,255,.05)}
+    .small-muted{color:var(--muted);font-size:14px}
+    
+    /* New styles for evidence-based section */
+    .evidence-section{background:linear-gradient(180deg,rgba(30,41,59,.6),rgba(15,23,42,.6));border-radius:20px;border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 32px rgba(0,0,0,.2)}
+    .evidence-card{padding:18px;border-radius:14px;transition:all 0.3s ease}
+    .evidence-card:hover{transform:translateY(-4px)}
+    .card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+    .clinical-tip{background:rgba(59,130,246,.1);border-radius:12px;border-left:4px solid #3b82f6}
+    
+    @media(max-width:900px){
+      .hero-wrap{grid-template-columns:1fr;text-align:center}
+      .hero-media{order:-1;min-height:300px}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container hero-wrap">
+      <div class="hero-card">
+        <div class="badge" aria-hidden="true">
+          <img src="assets/leaf.svg" width="26" height="26" alt="logo"/>
+          <strong>Health<span style="color:var(--brand)">care</span></strong>
+        </div>
+
+        <h1>Prediksi Risiko Diabetes Mellitus — Cepat dan Praktis</h1>
+
+        <p class="lead">
+          Sistem ini menggunakan <strong>Decision Tree</strong> untuk membantu tenaga medis menganalisis risiko <strong>Diabetes Mellitus</strong>.
+          Input berupa nilai numerik dan beberapa flag klinis (mis. <em>age, gender, pulse_rate, systolic_bp, diastolic_bp, glucose, height, weight, bmi, family_diabetes, hypertensive, family_hypertension, cardiovascular_disease, stroke</em>).
+        </p>
+
+        <p style="margin:18px 0;">
+          <a class="btn-primary" href="pages/quiz.html" role="button" aria-label="Prediksi Sekarang">Prediksi Sekarang →</a>
+        </p>
+
+        <div class="features" role="list">
+          <article class="feature" role="listitem">
+            <h3>🤖 Decision Tree</h3>
+            <p class="small-muted">Model klasifikasi yang cepat dan mudah diinterpretasi untuk kebutuhan klinis.</p>
+          </article>
+
+          <article class="feature" role="listitem">
+            <h3>📊 Input Numerik & Klinis</h3>
+            <p class="small-muted">Form menerima nilai numerik dan flag klinis (0/1, no/yes, male/female).</p>
+          </article>
+
+          <article class="feature" role="listitem">
+            <h3>⚡ Hasil untuk Dokter</h3>
+            <p class="small-muted">Hasil ditampilkan sebagai label <strong>Diabetes Mellitus</strong> / <strong>Non-Diabetes Mellitus</strong>, probabilitas (%).</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="hero-media" aria-hidden="true" style="min-height:400px;">
+        <img src="assets/doctor.jpg" alt="Ilustrasi tenaga medis" loading="lazy"
+             style="width:100%;height:100%;object-fit:cover;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.35);background:linear-gradient(90deg,#0ea5e9,#7c3aed)"/>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main id="konten" class="container" role="main">
+    <section aria-labelledby="tips-title">
+      <h2 id="tips-title">Tips Kesehatan Cepat</h2>
+
+      <div class="tips" role="list">
+        <div class="tip" role="listitem">
+          <strong>🍎 Kurangi gula sederhana</strong>
+          <p class="small-muted">Pilih makanan tinggi serat seperti sayur, buah, dan biji-bijian.</p>
+        </div>
+
+        <div class="tip" role="listitem">
+          <strong>🏃 Aktif minimal 150 menit/minggu</strong>
+          <p class="small-muted">Lakukan olahraga ringan seperti jalan cepat atau bersepeda.</p>
+        </div>
+
+        <div class="tip" role="listitem">
+          <strong>⚖️ Tidur cukup 7–8 jam</strong>
+          <p class="small-muted">Istirahat yang cukup membantu menstabilkan kadar gula darah.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFORMASI BERBASIS BUKTI - SECTION BARU -->
+    <section class="evidence-section" style="margin:40px 0;padding:24px;" aria-labelledby="evidence-title">
+      <h3 id="evidence-title" style="text-align:center;margin-bottom:24px;color:#7dd3fc;font-size:20px;">
+        🎯 Informasi Berbasis Bukti
+      </h3>
+      
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:24px;">
+        <!-- Card 1: Akurasi Model -->
+        <div class="evidence-card" style="background:var(--blueBg1);border:1px solid var(--blue1);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div class="card-icon" style="background:rgba(14,165,233,.2);color:#0ea5e9;">📊</div>
+            <strong style="color:#f1f5f9;font-size:16px;">Akurasi Model</strong>
+          </div>
+          <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6;">
+            Sistem mencapai akurasi <strong style="color:#0ea5e9">90.92%</strong> berdasarkan validasi 5-fold cross-validation dengan dataset Bangladesh.
+          </p>
+        </div>
+        
+        <!-- Card 2: Faktor Utama -->
+        <div class="evidence-card" style="background:var(--greenBg1);border:1px solid var(--green1);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div class="card-icon" style="background:rgba(34,197,94,.2);color:#22c55e;">⚡</div>
+            <strong style="color:#f1f5f9;font-size:16px;">Faktor Utama</strong>
+          </div>
+          <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6;">
+            <strong style="color:#22c55e">Hipertensi (25.97%)</strong> dan <strong style="color:#22c55e">Glukosa (20.50%)</strong> merupakan prediktor terkuat berdasarkan analisis Information Gain.
+          </p>
+        </div>
+        
+        <!-- Card 3: Target Skrining -->
+        <div class="evidence-card" style="background:var(--purpleBg1);border:1px solid var(--purple1);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div class="card-icon" style="background:rgba(168,85,247,.2);color:#a855f7;">🎯</div>
+            <strong style="color:#f1f5f9;font-size:16px;">Target Skrining</strong>
+          </div>
+          <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6;">
+            Direkomendasikan untuk individu dengan <strong style="color:#a855f7">BMI > 25, usia > 40 tahun</strong>, atau riwayat keluarga diabetes.
+          </p>
+        </div>
+      </div>
+      
+      <!-- Clinical Tip -->
+      <div class="clinical-tip" style="padding:16px;margin-top:16px;">
+        <p style="margin:0;color:#cbd5e1;font-size:14px;text-align:center;">
+          <strong>💡 Tip Klinis:</strong> Kombinasi <strong>modifikasi gaya hidup</strong> dan <strong>monitoring berkala</strong> dapat mengurangi risiko diabetes hingga <strong>58%</strong> berdasarkan studi preventif.
+        </p>
+      </div>
+    </section>
+
+    <!-- CATATAN MEDIS (DISCLAIMER) -->
+    <section style="margin:40px 0 20px;padding:20px;background:rgba(255,255,255,.02);border-radius:12px;border:1px solid rgba(255,255,255,.05);">
+      <p class="small-muted" style="margin:0;text-align:center;">
+        <strong>Catatan:</strong> Hasil prediksi ini merupakan alat bantu klinis untuk mendukung keputusan medis. 
+        Diagnosis definitif tetap memerlukan pemeriksaan fisik dan penunjang yang komprehensif oleh tenaga kesehatan profesional.
+      </p>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    © <span id="year"></span> HealthCare — Sistem Prediksi Dini Diabetes Mellitus
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

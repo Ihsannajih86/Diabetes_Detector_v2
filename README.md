@@ -1,0 +1,87 @@
+<div align="center">
+
+# 🩺 **HealthCare — Diabetes Detector**
+### _Early Detection of Diabetes Using Decision Tree (Web App)_
+
+![banner](https://raw.githubusercontent.com/user/repo/main/banner.png)  
+<!-- (Ganti link banner dengan gambar proyek Anda) -->
+
+---
+
+### 🚀 _Modern Web App • Machine Learning • Flask API • Clean UI_
+
+[![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)]()
+[![Flask](https://img.shields.io/badge/Flask-Backend-black?logo=flask)]()
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Model-orange?logo=scikitlearn)]()
+[![Status](https://img.shields.io/badge/Status-Production-green)]()
+[![License](https://img.shields.io/badge/License-MIT-green)]()
+
+<img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzZseDU4eDBvYXFmd2pvY2J0ODNkdndwNnQybnQyZWk4MHY1eHJzMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/qgQUggAC3Pfv687qPC/giphy.gif" width="350" alt="demo">
+
+</div>
+
+---
+
+# 🧠 **Tentang Proyek**
+**HealthCare — Diabetes Detector** adalah sistem prediksi diabetes berdasarkan **8 parameter klinis numerik** dengan model **Decision Tree** (scikit-learn).  
+Aplikasi ini terdiri dari:
+
+- **Frontend** (HTML + CSS + JavaScript)  
+- **Backend** (Flask REST API)  
+- **Machine Learning Model** (DecisionTreeClassifier)
+
+Model dilatih menggunakan dataset **Pima Indians Diabetes**.
+
+---
+
+# ⚡ **Fitur Utama**
+
+### 🔍 **Prediksi Diabetes Berbasis ML**
+- Decision Tree dengan preprocessing:
+  - Zero → NaN  
+  - Imputasi median  
+  - Scale-free  
+  - Train/Test split: **75% / 25%**
+
+### 🖥 **User Interface Modern**
+- Input 8 fitur numerik  
+- Perhitungan otomatis BMI  
+- Animasi halus  
+- Tampilan hasil dengan:
+  - Status prediksi  
+  - Probabilitas  
+  - Alasan model  
+  - Rekomendasi kesehatan  
+
+### 📦 **Backend Powerful**
+- `/api/predict`
+- `/api/train`
+- `/api/features`
+- SQLite logging (opsional)
+
+### 📄 **Export PDF**
+- Hasil prediksi bisa diunduh sebagai **PDF profesional**
+
+---
+
+# 📊 **Fitur Model**
+| No | Fitur | Deskripsi |
+|---|-------|-----------|
+| 1 | Pregnancies | Jumlah kehamilan |
+| 2 | Glucose | Gula darah (mg/dL) |
+| 3 | BloodPressure | Tekanan darah diastolik |
+| 4 | SkinThickness | Ketebalan kulit |
+| 5 | Insulin | Level insulin |
+| 6 | BMI | Index massa tubuh |
+| 7 | DiabetesPedigreeFunction | Riwayat keturunan diabetes |
+| 8 | Age | Usia |
+
+Target: **Outcome (0/1)**  
+Format dataset mengikuti PIMA.
+
+---
+
+# 🛠 **Instalasi**
+```bash
+git clone https://github.com/yourname/diabetes-detector.git
+cd diabetes-detector

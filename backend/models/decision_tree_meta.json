@@ -1,6 +1,6 @@
 {
-  "model_name": "CalibratedClassifierCV",
-  "model_version": "v1",
+  "model_name": "DecisionTreeClassifier",
+  "algorithm": "Decision Tree",
   "features": [
     "age",
     "pulse_rate",
@@ -18,42 +18,39 @@
     "stroke"
   ],
   "target": "diabetic",
-  "test_accuracy": 0.897125567322239,
-  "roc_auc": 0.750454134766275,
+  "test_accuracy": 0.8645990922844176,
+  "roc_auc": 0.8411098958581007,
   "confusion_matrix": [
     [
-      1158,
-      79
+      1086,
+      151
     ],
     [
-      57,
-      28
+      28,
+      57
     ]
   ],
-  "algorithm": "Decision Tree",
-  "trained_at": "2025-12-12T03:44:02.310911Z",
   "best_params": {
-    "criterion": "entropy",
-    "max_depth": null,
+    "criterion": "gini",
+    "max_depth": 3,
     "min_samples_split": 2
   },
-  "used_smote": true,
-  "used_calibration": true,
+  "trained_at": "2025-12-17T13:42:52.160607Z",
   "model_path": "D:\\kuliah\\SevenGoldProject\\Diabetes-Detector\\backend\\models\\decision_tree_bundle.pkl",
   "feature_importances": {
-    "age": 0.058345,
-    "pulse_rate": 0.062994,
-    "systolic_bp": 0.07217,
-    "diastolic_bp": 0.043496,
-    "glucose": 0.146903,
-    "height": 0.149248,
-    "weight": 0.081772,
-    "bmi": 0.039545,
-    "gender": 0.012127,
-    "family_diabetes": 0.003126,
-    "hypertensive": 0.328343,
-    "family_hypertension": 0.000555,
-    "cardiovascular_disease": 0.001378,
+    "age": 0.0,
+    "pulse_rate": 0.0,
+    "systolic_bp": 0.002734,
+    "diastolic_bp": 0.082138,
+    "glucose": 0.331953,
+    "height": 0.0,
+    "weight": 0.0,
+    "bmi": 0.0,
+    "gender": 0.0,
+    "family_diabetes": 0.0,
+    "hypertensive": 0.583175,
+    "family_hypertension": 0.0,
+    "cardiovascular_disease": 0.0,
     "stroke": 0.0
   }
 }

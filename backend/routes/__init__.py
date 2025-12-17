@@ -1,19 +1,3 @@
-# jika entry point app ada di main.py dan objek FastAPI bernama "app"
-# jalankan server dengan perintah (contoh):
-# python -m uvicorn main:app --host 0.0.0.0 --port 8000
-# atau gunakan py launcher di Windows:
-# py -3 -m uvicorn main:app --host 0.0.0.0 --port 8000
-# backend/routes/__init__.py
-
-"""
-Blueprint registry untuk API & Web routes.
-
-Versi ini lebih aman dan fleksibel:
-- Mendukung banyak nama blueprint (api_bp, api, bp, dll)
-- Tidak error jika salah satu file route tidak ada
-- Mengembalikan 'app' agar chaining bisa dipakai di create_app()
-"""
-
 import importlib
 
 def _safe_load_module(module_path: str):

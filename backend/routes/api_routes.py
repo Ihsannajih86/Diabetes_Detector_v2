@@ -25,8 +25,6 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 def features():
     return jsonify({"features": ALL_FEATURES})
 
-
-# ---------------------------------------------------------
 # HEALTH CHECK
 # ---------------------------------------------------------
 @api_bp.route("/health", methods=["GET"])

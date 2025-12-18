@@ -36,3 +36,18 @@ DEFAULT_RANDOM_STATE = 42
 # =========================
 SERVER_HOST = "0.0.0.0"
 SERVER_PORT = 8001
+
+
+def ensure_dirs():
+	"""Create data and models directories if missing.
+
+	This helper is imported-and-called from `backend.__init__` (optional).
+	"""
+	try:
+		DATA_DIR.mkdir(parents=True, exist_ok=True)
+	except Exception:
+		pass
+	try:
+		MODELS_DIR.mkdir(parents=True, exist_ok=True)
+	except Exception:
+		pass

@@ -1,14 +1,20 @@
-# Backend/config.py
-import os
+import pytest
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-MODELS_DIR = os.path.join(BASE_DIR, "models")
+try:
+	from backend.app import create_app
+except Exception:
+	# Allow running tests from package root as well
+	import sys
+	from pathlib import Path
+	root = Path(__file__).resolve().parents[1]
+	if str(root) not in sys.path:
+		sys.path.insert(0, str(root))
+	from backend.app import create_app
 
-DIABETES_CSV = os.path.join(DATA_DIR, "diabetes.csv")
-MODEL_BUNDLE_PATH = os.path.join(MODELS_DIR, "decision_tree_bundle.pkl")
-MODEL_META_PATH = os.path.join(MODELS_DIR, "decision_tree_meta.json")
 
-# defaults
-DEFAULT_TEST_SIZE = 0.25
-DEFAULT_RANDOM_STATE = 42
+def test_ping():
+	app = create_app()
+	client = app.test_client()
+	rv = client.get("/_ping")
+	assert rv.status_code == 200
+	assert rv.get_json() == {"status": "ok"}

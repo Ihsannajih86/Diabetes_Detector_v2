@@ -1,32 +1,36 @@
-# Backend/app.py
+# pyright: reportMissingModuleSource=false
+# backend/app.py
+
 from flask import Flask, send_from_directory, jsonify
 import os
 from pathlib import Path
 import logging
+from typing import Callable, Optional
 
+# ---------------------------------------------------------
 # load config
+# ---------------------------------------------------------
 try:
     from .config import BASE_DIR, SERVER_HOST, SERVER_PORT
 except Exception:
-    # fallback if module path differs
     from backend.config import BASE_DIR, SERVER_HOST, SERVER_PORT
 
-# try import flask_cors; if not installed, app will still run but CORS not enabled
-try:
-    from flask_cors import CORS
-    _HAS_CORS = True
-except Exception:
-    _HAS_CORS = False
+# ---------------------------------------------------------
+# Optional CORS support (SAFE + Pylance-friendly)
+# ---------------------------------------------------------
+CORS_FUNC: Optional[Callable] = None
 
+try:
+    from flask_cors import CORS as _CORS
+    CORS_FUNC = _CORS
+except ImportError:
+    CORS_FUNC = None
+
+
+# ---------------------------------------------------------
+# Helper: find frontend folder
+# ---------------------------------------------------------
 def _find_frontend_folder():
-    """
-    Cari folder frontend dalam BASE_DIR:
-    - BASE_DIR/Frontend
-    - BASE_DIR/frontend
-    - project root / Frontend
-    - project root / frontend
-    Kembalikan Path atau None.
-    """
     cand = [
         Path(BASE_DIR) / "Frontend",
         Path(BASE_DIR) / "frontend",
@@ -40,9 +44,13 @@ def _find_frontend_folder():
             return p
     return None
 
+
+# ---------------------------------------------------------
+# App factory
+# ---------------------------------------------------------
 def create_app():
     frontend_folder = _find_frontend_folder()
-    static_folder = str(frontend_folder) if frontend_folder is not None else None
+    static_folder = str(frontend_folder) if frontend_folder else None
 
     app = Flask(
         __name__,
@@ -50,31 +58,40 @@ def create_app():
         static_url_path=""
     )
 
-    # enable CORS in dev if available
-    if _HAS_CORS:
-        CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # Enable CORS if available
+    if CORS_FUNC is not None:
+        CORS_FUNC(app)
     else:
-        app.logger.warning("flask_cors not installed — CORS not enabled. Install flask-cors for cross-origin support.")
+        app.logger.warning(
+            "flask-cors not installed — CORS disabled. "
+            "Install with `pip install flask-cors` if needed."
+        )
 
-    # set up logging
+    # logging
     logging.basicConfig(level=logging.INFO)
     app.logger.setLevel(logging.INFO)
 
-    # register routes via centralized register function if available
+    # register routes
     try:
         from .routes import register_routes
         register_routes(app)
         app.logger.info("Registered routes via register_routes")
-    except Exception as e:
-        app.logger.debug("register_routes import failed, trying api blueprint fallback", exc_info=True)
+    except Exception:
+        app.logger.debug(
+            "register_routes failed, trying api blueprint fallback",
+            exc_info=True
+        )
         try:
             from .routes.api_routes import api_bp
             app.register_blueprint(api_bp)
             app.logger.info("Registered api_bp fallback")
         except Exception:
-            app.logger.debug("No backend routes registered (routes package missing or failed).", exc_info=True)
+            app.logger.debug(
+                "No backend routes registered",
+                exc_info=True
+            )
 
-    # serve index if static folder exists
+    # serve frontend
     if frontend_folder:
         @app.route("/")
         def index():
@@ -82,18 +99,25 @@ def create_app():
 
         @app.route("/<path:filename>")
         def serve_static(filename):
-            # ensure path traversal protected by send_from_directory
             return send_from_directory(str(frontend_folder), filename)
 
-    # simple health-check endpoint
+    # health check
     @app.route("/_ping")
     def ping():
         return jsonify({"status": "ok"})
 
     return app
 
+
+# ---------------------------------------------------------
+# Run server
+# ---------------------------------------------------------
 if __name__ == "__main__":
     app = create_app()
-    app.logger.info("Starting server - host=%s port=%s", SERVER_HOST, SERVER_PORT)
-    # debug=True is useful locally; consider setting False in production
-    app.run(host=SERVER_HOST, port=SERVER_PORT, debug=True)
+    debug_env = os.getenv("FLASK_DEBUG", "1").lower()
+    debug = debug_env in ("1", "true", "yes", "on")
+    app.logger.info(
+        "Starting server - host=%s port=%s debug=%s",
+        SERVER_HOST, SERVER_PORT, debug
+    )
+    app.run(host=SERVER_HOST, port=SERVER_PORT, debug=debug)
